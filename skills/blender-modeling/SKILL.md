@@ -184,6 +184,29 @@ that step: code generated shapes, nobody designed them.
   alpha-torn edge texture, added after the drape settles. A clean
   sim hem on a character whose reference hem is shredded is a
   silhouette mismatch the score gate will catch.
+- **Ease makes folds.** A pattern cut to the body's measurements
+  hangs tailored and smooth. Folds come from surplus fabric: cut
+  the circumference generously, growing away from the pins, so the
+  excess gathers and falls. A drape that reads as a smooth cone
+  means the pattern is too tight, not that the sim is too short.
+- **Wraps are open panels.** A garment that crosses over itself
+  (wrap shawl, crossed robe front) is built as two open panels
+  pinned along the neck/shoulder line with *staggered* free ends —
+  symmetric ends collide head-on and knot at the crossing. A closed
+  lathe in that role always reads as a cape or poncho.
+- **Drape over proxies, not frozen garments.** A frozen cloth mesh
+  (with its solidify shell) is a heavy, fold-detailed collision
+  target that makes the next garment's solve crawl. Build a smooth
+  low-poly proxy on the frozen garment's silhouette and drape
+  against that; the resting shape follows the silhouette.
+- **Clearance is a number, checked before the sim.** If a panel is
+  born intersecting a collision shell (gap smaller than the cloth
+  collision distance plus the target's collision thickness), the
+  solver crawls or explodes. Measure the pattern's clearance
+  against every collision surface numerically before launching.
+- **Free ends misbehave.** A cloth tube end hanging past a joint
+  (a sleeve past the wrist, a flared cuff) flips and crumples in
+  the settle. End sleeves at the wrist and let the hand emerge.
 
 ### 3. Detail & Geometry Nodes assists
 - Tertiary detail last, at a resolution that can hold it (Dyntopo
@@ -279,6 +302,9 @@ pick winners from. Rules:
 | Silhouette "looked close" for several rounds but never actually matched | Eyeball-only QC; the eye adapts to the model and stops seeing the reference | Score every round with `scripts/silhouette_score.py` and work to the number + overlay; a flat or falling score means the form is wrong, not the lighting |
 | Cut opening (hood, mouth, porthole) has a staircase / stepped edge | Faces deleted by a direction predicate: the boundary follows the sphere's ring/segment grid at face granularity, and denser tessellation only shrinks the steps | Cut with a Boolean DIFFERENCE against a smooth cutter solid (ellipsoid/prism) placed over the opening; apply with the EXACT solver, then solidify |
 | Silhouette score stuck implausibly low (~0.3) no matter what changes | The reference image can't be segmented: a dramatically side-lit render with a glowing backdrop defeats luminance thresholding (shadowed subject darker than the backdrop) | Score against a flat reference instead — the concept drawing (dark on light) or an alpha render; treat the trend as signal only when the reference mask is clean, and check the overlay before trusting any number |
+| Cloth sim crawls (10× the expected time) or never settles | Panel born intersecting a collision shell, or draping against a heavy frozen-cloth collision target | Verify clearances numerically (gap ≥ cloth distance + collision thickness) before launching; drape against a low-poly silhouette proxy of the frozen garment |
+| Assembly material edit "did nothing" — appended parts render with the old palette | Library appends duplicate materials (`Cloth.001`, `Cloth.002`, …); the edit hit the canonical copy the objects don't actually use | Remap appended objects onto the canonical material in the assembly script *before* editing ramps; verify by reading back each object's material and ramp values |
+| Draped garment reads as a smooth cone / poncho despite a full sim | Pattern cut near-tailored (no ease), or a wrap garment built as a closed lathe | Re-cut with surplus circumference growing away from the pins; build wraps as two open panels with staggered ends (see "Cloth is sewn and draped") |
 
 ## Scripting notes (headless Blender via bpy)
 

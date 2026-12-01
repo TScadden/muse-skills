@@ -277,6 +277,8 @@ pick winners from. Rules:
 | Variant set all share one head, or differ only in colour | Variation applied to materials/proportions only; structure untouched | Vary structure per variant (head, silhouette, outfit pieces); a colour-only change counts as one variant |
 | Robe/cloak reads as a cone or tent with arms stuck on | Garment sculpted or scaled from a primitive instead of made as clothing | Rebuild as sewn panels pinned at the hang points and draped with the cloth sim over the body form (see "Cloth is sewn and draped"); quad-remesh the frozen drape |
 | Silhouette "looked close" for several rounds but never actually matched | Eyeball-only QC; the eye adapts to the model and stops seeing the reference | Score every round with `scripts/silhouette_score.py` and work to the number + overlay; a flat or falling score means the form is wrong, not the lighting |
+| Cut opening (hood, mouth, porthole) has a staircase / stepped edge | Faces deleted by a direction predicate: the boundary follows the sphere's ring/segment grid at face granularity, and denser tessellation only shrinks the steps | Cut with a Boolean DIFFERENCE against a smooth cutter solid (ellipsoid/prism) placed over the opening; apply with the EXACT solver, then solidify |
+| Silhouette score stuck implausibly low (~0.3) no matter what changes | The reference image can't be segmented: a dramatically side-lit render with a glowing backdrop defeats luminance thresholding (shadowed subject darker than the backdrop) | Score against a flat reference instead — the concept drawing (dark on light) or an alpha render; treat the trend as signal only when the reference mask is clean, and check the overlay before trusting any number |
 
 ## Scripting notes (headless Blender via bpy)
 

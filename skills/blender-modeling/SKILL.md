@@ -1,6 +1,6 @@
 ---
 name: blender-modeling
-description: Model stylized game assets and characters in Blender (headless, via bpy scripts) the professional way — reference-driven, proportion-first, structurally built — instead of assembling primitives. Covers the full pipeline: reference planes and proportion landmarks, blockout, subdivision cage modeling with edge/support loops, sculpt passes, Geometry Nodes assists (scatter, garlands, snow caps), vertex-colour zones, game-engine export (FBX for Roblox MeshParts), and hard render QC gates (silhouette test, reference side-by-side, blocks test). Use when asked to model, remodel, or build 3D assets/characters/props in Blender, to create or fix FBX/OBJ/GLB game assets, or when a generated model "looks like blocks" or "looks blobby". Includes the failure-mode table for primitive-silhouette and unstructured-subdivision models and how to fix each.
+description: Model stylized game assets and characters in Blender (headless, via bpy scripts) the professional way — reference-driven, proportion-first, structurally built — instead of assembling primitives. Covers the full pipeline: reference planes and proportion landmarks, blockout, subdivision cage modeling with edge/support loops, sculpt passes, cloth-simulated garments sewn from pattern panels and draped (never sculpted), Geometry Nodes assists (scatter, garlands, snow caps), vertex-colour zones, game-engine export (FBX for Roblox MeshParts), and hard render QC gates (silhouette test with a numeric IoU score against the reference, multi-angle check renders, reference side-by-side, blocks test). Use when asked to model, remodel, or build 3D assets/characters/props in Blender, to create or fix FBX/OBJ/GLB game assets, or when a generated model "looks like blocks" or "looks blobby". Includes the failure-mode table for primitive-silhouette and unstructured-subdivision models and how to fix each.
 ---
 
 # blender-modeling
@@ -42,6 +42,16 @@ that step: code generated shapes, nobody designed them.
 6. **Hero-piece gate** — for a kit, ONE piece is built to full standard
    and approved by the owner before any batch production. Never batch
    an unproven shape language.
+7. **Silhouette-score gate** — for reference-driven builds, the front
+   render's silhouette is scored against the reference's with
+   `scripts/silhouette_score.py` (IoU after bounding-box
+   normalization) and the number is reported with the QC set. A
+   block-in around 0.5 is normal; the score must climb every round
+   and reach roughly 0.85+ before the asset is called matched. The
+   number never replaces the eyeball gates — it catches what the eye
+   rationalizes ("looked close for three rounds" is how mismatches
+   ship). Renders score from their alpha channel; drawings and
+   photos segment by darkness/brightness.
 
 ## The pipeline (in order; do not skip stages)
 
@@ -150,6 +160,31 @@ that step: code generated shapes, nobody designed them.
   subdivision or smoothing a deliberately faceted low-poly style is
   a regression, not detail — the style is part of the spec.
 
+### 2d. Cloth is sewn and draped, never sculpted
+
+- **Garments are patterns, not sculptures.** Robes, capes, cloaks,
+  dresses and shawls are built the way real clothes are made: flat
+  panels defined as 2D outlines (the GarmentCode idea — panels and
+  seam pairs described in code), stitched at the seams, pinned where
+  the garment hangs from (shoulders, waist, neck), and **draped with
+  the cloth simulator over the body form**. The simulated drape is
+  the garment. A robe shaped by scaling a cone or pushing vertices
+  carries its maker's hand in every fold and fails the blocks test
+  as a tent with arms.
+- **Sim discipline:** drape over the *finished* body form (collision
+  object), pin groups only at true hang points, bake/settle the sim
+  fully before judging, and freeze the settled frame as the mesh.
+  Folds must come from the sim's physics, not from a displacement
+  texture faking them.
+- **After the drape:** run a quad remesh pass (QuadriFlow, or a
+  QRemeshify-style clean-quad retopo) on the frozen cloth before
+  detail work — sim meshes are triangulated soup and shade badly.
+- **Tatters and hems are post-drape work:** ragged hems are geometry
+  (strand strips of falling length cut into the hem) plus an
+  alpha-torn edge texture, added after the drape settles. A clean
+  sim hem on a character whose reference hem is shredded is a
+  silhouette mismatch the score gate will catch.
+
 ### 3. Detail & Geometry Nodes assists
 - Tertiary detail last, at a resolution that can hold it (Dyntopo
   after proportions lock; remember Dyntopo/remesh destroys colour
@@ -186,6 +221,15 @@ that step: code generated shapes, nobody designed them.
 - Standard set: 3/4 beauty render (Cycles, three-point light, ground),
   front ortho render, silhouette render, side-by-side sheet
   (reference | model, same framing, landmark lines drawn).
+- **Multi-angle check set, every round:** front, side, back and 3/4
+  renders are produced and *looked at* at every QC pass, not only
+  the hero angle (the BlenderProc lesson: render the build from
+  every side on purpose). Defects live at unrendered angles —
+  mirrored hands, unmerged pieces, a profile that was never
+  designed. A round checked from one angle is not checked.
+- **Score the silhouette every round** (gate 7) and print the number
+  in the QC report next to the side-by-side, with the overlay image
+  (reference red / render cyan) on the sheet.
 - Run every gate in §"Hard gates" against the renders and **report the
   results factually**, including what is still off. A render you
   haven't looked at is not a QC pass.
@@ -231,6 +275,8 @@ pick winners from. Rules:
 | A fix round broke something that was already fine (new gap, lost feature) | Whole-model edits with no diff against the previous version | Label versions side by side; diff every round and list changes outside the requested fix; fix regressions before the round counts |
 | Pieces stick out as separate unmerged objects (an ear, a blob on the torso) | Parts placed but never joined or fused into the form | Join/boolean pieces deliberately (blender skill: join discipline); verify the final object count matches the spec |
 | Variant set all share one head, or differ only in colour | Variation applied to materials/proportions only; structure untouched | Vary structure per variant (head, silhouette, outfit pieces); a colour-only change counts as one variant |
+| Robe/cloak reads as a cone or tent with arms stuck on | Garment sculpted or scaled from a primitive instead of made as clothing | Rebuild as sewn panels pinned at the hang points and draped with the cloth sim over the body form (see "Cloth is sewn and draped"); quad-remesh the frozen drape |
+| Silhouette "looked close" for several rounds but never actually matched | Eyeball-only QC; the eye adapts to the model and stops seeing the reference | Score every round with `scripts/silhouette_score.py` and work to the number + overlay; a flat or falling score means the form is wrong, not the lighting |
 
 ## Scripting notes (headless Blender via bpy)
 
@@ -255,6 +301,9 @@ pick winners from. Rules:
   with full node wiring (scatter, garland-along-curve, snow cap).
 - `references/roblox-export.md` — Roblox MeshPart delivery spec.
 - `references/qc-gates.md` — the gate checklist as a fill-in form.
+- `scripts/silhouette_score.py` — the gate-7 scorer: IoU of the
+  render's silhouette against the reference's, with a red/cyan
+  overlay for the QC sheet (numpy + Pillow + scipy, no Blender).
 
 ## Companion skills (adopted Nov 3, 2026)
 

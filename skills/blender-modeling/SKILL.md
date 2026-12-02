@@ -176,6 +176,24 @@ that step: code generated shapes, nobody designed them.
   fully before judging, and freeze the settled frame as the mesh.
   Folds must come from the sim's physics, not from a displacement
   texture faking them.
+- **Flat means flat.** A pattern authored as a 3D shell already
+  hugging the body (a lathe at near-final radii, a tube along the
+  limb) defeats the sim: the physics only settles it a few
+  centimetres, and the silhouette and folds remain the modeller's,
+  not the cloth's — it reads as modelled shapes no matter how real
+  the bake is. Patterns start as true 2D shapes in a plane (a
+  circle-skirt annulus lies horizontal, panels hang planar), with
+  only the pin line placed on the body; the garment must *fall*
+  into its shape. If the pattern's rest shape already looks like
+  the finished garment, it is not a pattern.
+- **Proof frames for new garment types.** For the first garment of
+  a new type, capture the fall itself (pattern flat, mid-fall,
+  settled) and judge those frames before assembling. Step the sim
+  continuously frame by frame and take *mesh snapshots* at
+  checkpoints — rendering between frame jumps can stall the point
+  cache, after which later frames silently repeat an early state
+  (identical checkpoint renders mean a stalled sim, not settled
+  cloth).
 - **After the drape:** run a quad remesh pass (QuadriFlow, or a
   QRemeshify-style clean-quad retopo) on the frozen cloth before
   detail work — sim meshes are triangulated soup and shade badly.
@@ -305,6 +323,8 @@ pick winners from. Rules:
 | Cloth sim crawls (10× the expected time) or never settles | Panel born intersecting a collision shell, or draping against a heavy frozen-cloth collision target | Verify clearances numerically (gap ≥ cloth distance + collision thickness) before launching; drape against a low-poly silhouette proxy of the frozen garment |
 | Assembly material edit "did nothing" — appended parts render with the old palette | Library appends duplicate materials (`Cloth.001`, `Cloth.002`, …); the edit hit the canonical copy the objects don't actually use | Remap appended objects onto the canonical material in the assembly script *before* editing ramps; verify by reading back each object's material and ramp values |
 | Draped garment reads as a smooth cone / poncho despite a full sim | Pattern cut near-tailored (no ease), or a wrap garment built as a closed lathe | Re-cut with surplus circumference growing away from the pins; build wraps as two open panels with staggered ends (see "Cloth is sewn and draped") |
+| "It doesn't look like a cloth simulation" — folds read placed, garment reads as modelled shapes, even though a cloth bake exists | The pattern started as a 3D shell at near-final shape, so the sim had almost nothing to do; the form is the modeller's, not the physics' | Rebuild the garment from a genuinely flat 2D pattern (plane/annulus, only the pin line placed) and let it fall; show proof frames of the fall (flat / mid-fall / settled) before assembling |
+| Sim checkpoint renders at later frames are byte-identical to an early frame | Rendering between frame jumps stalled the point cache; the sim stopped advancing and later "settled" frames are a mid-fall state | Step continuously frame by frame with no renders interleaved; take evaluated-mesh snapshots at checkpoints and render those afterwards |
 
 ## Scripting notes (headless Blender via bpy)
 

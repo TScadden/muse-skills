@@ -194,6 +194,29 @@ that step: code generated shapes, nobody designed them.
   cache, after which later frames silently repeat an early state
   (identical checkpoint renders mean a stalled sim, not settled
   cloth).
+- **Contact kills the read.** Cloth that settles *onto* a smooth
+  convex surface reads as that surface, whatever the pattern —
+  strips lying on a chest render as one sheet with scratch-like
+  gaps. Separation reads only when cloth hangs free of the body
+  (below a waist, past a shoulder tip) or when layers sit at
+  genuinely different depths so edges cast shadows on the layer
+  beneath. Design the hang so the visible parts are the free
+  parts; don't expect pattern detail to survive contact.
+- **Nothing fat at the pin line.** A collision proxy with real
+  bulk placed at the pin ring (a cowl torus, a shoulder pad)
+  dams the fall: cloth piles behind it, balls up, and a few
+  particles can explode out of the mesh entirely. Keep the pin
+  line's own neighbourhood thin, and after freezing, sanity-check
+  the garment's bounding box — a sim can hide vertices metres
+  away and still render plausibly at a glance.
+- **Panel frames for limbs.** Never derive a panel's offset
+  direction from cross products of the limb direction alone: for
+  a downward-hanging limb the "up" you get can point backward,
+  and the panel then drapes behind the limb. Lay limb panels
+  against the limb's *outer* side using the body's horizontal
+  radial direction, and verify placement with a bounding-box
+  readback (which side of the body the panel ended on) before
+  rendering anything.
 - **After the drape:** run a quad remesh pass (QuadriFlow, or a
   QRemeshify-style clean-quad retopo) on the frozen cloth before
   detail work — sim meshes are triangulated soup and shade badly.
@@ -325,6 +348,9 @@ pick winners from. Rules:
 | Draped garment reads as a smooth cone / poncho despite a full sim | Pattern cut near-tailored (no ease), or a wrap garment built as a closed lathe | Re-cut with surplus circumference growing away from the pins; build wraps as two open panels with staggered ends (see "Cloth is sewn and draped") |
 | "It doesn't look like a cloth simulation" — folds read placed, garment reads as modelled shapes, even though a cloth bake exists | The pattern started as a 3D shell at near-final shape, so the sim had almost nothing to do; the form is the modeller's, not the physics' | Rebuild the garment from a genuinely flat 2D pattern (plane/annulus, only the pin line placed) and let it fall; show proof frames of the fall (flat / mid-fall / settled) before assembling |
 | Sim checkpoint renders at later frames are byte-identical to an early frame | Rendering between frame jumps stalled the point cache; the sim stopped advancing and later "settled" frames are a mid-fall state | Step continuously frame by frame with no renders interleaved; take evaluated-mesh snapshots at checkpoints and render those afterwards |
+| Sleeve/panel drapes on the wrong side of a limb (behind it) or floats off it | The panel's offset frame was derived from cross products of the limb direction; for a downward limb the computed "up" points backward | Offset along the body's horizontal radial direction so the panel lies on the limb's outer side; verify with a bounding-box readback before rendering |
+| Garment piles up at its pin line, balls into a wad, or a few vertices end up metres away | A bulky collision proxy (cowl torus, pad) sat at the pin ring and dammed the fall; the solver exploded the trapped particles | Keep collision geometry at the pin line thin; after freezing, sanity-check the bounding box — exploded verts can hide inside a plausible-looking render |
+| Pattern strips/petals lying on the body read as one sheet with scratch-like gaps | The strips settled onto a smooth convex surface; contact removes the depth and shadow that make separation read | Hang the visible parts free of the body, or stack layers at genuinely different depths so edges cast shadows; pattern detail alone doesn't survive contact |
 
 ## Scripting notes (headless Blender via bpy)
 

@@ -386,6 +386,19 @@
    "placeholders": [],
    "setup": "None.",
    "title": "Storage Cleanup: free disk space safely"
+  },
+  {
+   "description": "Move long-term memory out of the always-loaded MEMORY.md into a private GitHub repo, one Markdown file per topic, leaving a slim local index plus a small always-loaded safety core. Covers creating the private repo, splitting existing memory into topic files, archiving the originals, and the daily retrieval and same-turn update rules that keep the repo current.",
+   "folder": "skills/github-topic-memory",
+   "kind": "playbook",
+   "name": "github-topic-memory",
+   "origin": "Original, generalized from a private working setup; the owner's GitHub account and repo name became placeholders.",
+   "placeholders": [
+    "<GITHUB_USERNAME>",
+    "<MEMORY_REPO>"
+   ],
+   "setup": "Ask the user for their GitHub username and a name for the memory repo (suggest muse-memory). Create the repo PRIVATE and verify its visibility by read-back before pushing any memory into it. Then follow the SKILL.md setup steps.",
+   "title": "GitHub topic memory"
   }
  ],
  "version": 1

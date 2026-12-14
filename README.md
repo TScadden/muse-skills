@@ -40,6 +40,7 @@ you hear nothing.
 | vid-assembly | Turn a one-line brief about any topic into a fully narrated archival short film from public-domain footage | Playbook | None |
 | wordle-fortune | The next week of NYT Wordle answers (or any date's) from the game's own date endpoint, which serves answers about six weeks early | Tool | None |
 | storage-cleanup | Free disk space by clearing regenerable caches and stale duplicate tool installs, measuring before and after | Playbook | None |
+| car-sound-diagnosis | Diagnose a car fault from a sound recording: measured analysis, ranked faults, synced 3D model | Playbook | None |
 | github-topic-memory | Keep long-term memory in a private GitHub repo, one file per topic, with a slim local index and safety core | Playbook | Your GitHub username + a repo name |
 | people-search-scrub | Remove your number from people-search sites and data brokers, site by site | Playbook | Your details, kept private |
 | blender-modeling | Model stylized game assets in Blender: reference-driven, proportion-first, gated QC | Playbook | Blender 4.x |

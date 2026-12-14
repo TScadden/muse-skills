@@ -399,6 +399,16 @@
    ],
    "setup": "Ask the user for their GitHub username and a name for the memory repo (suggest muse-memory). Create the repo PRIVATE and verify its visibility by read-back before pushing any memory into it. Then follow the SKILL.md setup steps.",
    "title": "GitHub topic memory"
+  },
+  {
+   "description": "Diagnose what is wrong with a car from a short sound recording alone: measure the recording (spectrogram, click timing, periodicity), rank likely faults from a sound-to-fault table with the audible evidence and a discriminating test for each, flag do-not-drive sounds, then build an interactive 3D model of the assembly with the suspect part highlighted and pulsing in sync with the clicks in the actual recording.",
+   "folder": "skills/car-sound-diagnosis",
+   "kind": "playbook",
+   "name": "car-sound-diagnosis",
+   "origin": "Original. Workflow inspired by a public demo of an AI diagnosing a worn CV joint from an 11-second recording and marking the part on an interactive 3D axle model.",
+   "placeholders": [],
+   "setup": "None. Uses ffmpeg/ffprobe and Python (numpy/scipy or librosa) when available for the measurement pass; the rest is procedure.",
+   "title": "Car sound diagnosis from a recording"
   }
  ],
  "version": 1
